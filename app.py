@@ -773,6 +773,12 @@ elif page == "🧠  Explainable AI":
             st.warning("⚠️ Enter text first.")
         else:
             cleaned = clean_text(explain_text)
+            prediction, probabilities = predict_text(explain_text)
+            target_idx = int(np.argmax(probabilities))
+            confidence = float(np.max(probabilities))
+            is_safe = prediction.lower() in ["not_cyberbullying", "not cyberbullying"]
+            display_pred = prediction.replace("_", " ").title()
+
             explainer = LimeTextExplainer(class_names=list(classes))
 
             with st.spinner("⏳ Generating LIME explanation... This may take a few seconds."):
@@ -781,14 +787,10 @@ elif page == "🧠  Explainable AI":
                     classifier_fn=lambda texts: model.predict_proba(
                         [clean_text(t) for t in texts]
                     ),
+                    labels=(target_idx,),
                     num_features=10,
-                    num_samples=1000,
+                    num_samples=500,
                 )
-
-            prediction, probabilities = predict_text(explain_text)
-            confidence = float(np.max(probabilities))
-            is_safe = prediction.lower() in ["not_cyberbullying", "not cyberbullying"]
-            display_pred = prediction.replace("_", " ").title()
 
             # Prediction summary
             col_pred, col_conf = st.columns(2)
@@ -817,33 +819,36 @@ elif page == "🧠  Explainable AI":
             # LIME chart
             st.markdown('<div class="section-header">🔬 Word Importance</div>', unsafe_allow_html=True)
 
-            explanation_data = explanation.as_list(label=int(np.argmax(probabilities)))
-            explanation_df = pd.DataFrame(explanation_data, columns=["Word", "Contribution"])
-            explanation_df = explanation_df.sort_values("Contribution")
+            explanation_data = explanation.as_list(label=target_idx) if target_idx in explanation.local_exp else []
+            if not explanation_data:
+                st.info("ℹ️ No specific influential word contributions identified for this input.")
+            else:
+                explanation_df = pd.DataFrame(explanation_data, columns=["Word", "Contribution"])
+                explanation_df = explanation_df.sort_values("Contribution")
 
-            fig = go.Figure()
-            fig.add_trace(go.Bar(
-                x=explanation_df["Contribution"],
-                y=explanation_df["Word"],
-                orientation="h",
-                marker_color=[
-                    "#10B981" if v > 0 else "#EF4444"
-                    for v in explanation_df["Contribution"]
-                ],
-                text=[f"{v:+.4f}" for v in explanation_df["Contribution"]],
-                textposition="outside",
-                textfont=dict(size=11),
-            ))
-            fig.update_layout(
-                plot_bgcolor="white",
-                paper_bgcolor="white",
-                xaxis=dict(title="Contribution to Prediction", gridcolor="#F1F5F9"),
-                yaxis=dict(title=""),
-                margin=dict(t=20, b=40, l=100, r=60),
-                height=max(350, len(explanation_df) * 40),
-                font=dict(family="Inter"),
-            )
-            st.plotly_chart(fig, use_container_width=True)
+                fig = go.Figure()
+                fig.add_trace(go.Bar(
+                    x=explanation_df["Contribution"],
+                    y=explanation_df["Word"],
+                    orientation="h",
+                    marker_color=[
+                        "#10B981" if v > 0 else "#EF4444"
+                        for v in explanation_df["Contribution"]
+                    ],
+                    text=[f"{v:+.4f}" for v in explanation_df["Contribution"]],
+                    textposition="outside",
+                    textfont=dict(size=11),
+                ))
+                fig.update_layout(
+                    plot_bgcolor="white",
+                    paper_bgcolor="white",
+                    xaxis=dict(title="Contribution to Prediction", gridcolor="#F1F5F9"),
+                    yaxis=dict(title=""),
+                    margin=dict(t=20, b=40, l=100, r=60),
+                    height=max(350, len(explanation_df) * 40),
+                    font=dict(family="Inter"),
+                )
+                st.plotly_chart(fig, use_container_width=True)
 
             st.caption(
                 "⚠️ LIME shows *local* feature contributions for this specific input — "
