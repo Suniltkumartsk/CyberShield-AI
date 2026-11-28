@@ -8,10 +8,27 @@ venv/
 env/
 ENV/
 .venv/
+env.bak/
+venv.bak/
 
-# Database files
+# Database files & local SQLite logs
+*.db
+*.sqlite3
 database/*.db
+
+# Log files
+*.log
+
+# Streamlit secrets & local cache
+.streamlit/secrets.toml
+
+# IDE & Editor settings
+.vscode/
+.idea/
+*.swp
+*.swo
 
 # OS generated files
 .DS_Store
 Thumbs.db
+desktop.ini
