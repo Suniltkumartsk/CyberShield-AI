@@ -36,7 +36,7 @@ os.makedirs("reports", exist_ok=True)
 # 2. Load dataset
 # ---------------------------------
 
-df = pd.read_csv("cyber.csv")
+df = pd.read_csv("cyberbullying_tweets.csv")
 required_columns = ["tweet_text", "cyberbullying_type"]
 
 if not all(col in df.columns for col in required_columns):
