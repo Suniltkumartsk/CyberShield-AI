@@ -301,6 +301,13 @@ header[data-testid="stHeader"] {
 # 2. LOAD MODEL
 # ============================================================
 
+@st.cache_data
+def load_dataset_sample():
+    csv_path = "cyber.csv" if os.path.exists("cyber.csv") else "cyberbullying_tweets.csv"
+    if os.path.exists(csv_path):
+        return pd.read_csv(csv_path)
+    return None
+
 @st.cache_resource
 def load_model(mtime=None):
     model = joblib.load("models/best_model.pkl")
@@ -528,8 +535,8 @@ if page == "📊  Dashboard":
     # ── Hero ──
     st.markdown("""
     <div class="hero-container">
-        <div class="hero-title">📊 Dashboard</div>
-        <div class="hero-subtitle">Monitor model performance, detection activity, and category distributions at a glance.</div>
+        <div class="hero-title">📊 Interactive Analytics & Monitoring Dashboard</div>
+        <div class="hero-subtitle">Real-time threat monitoring, multi-model evaluation benchmarks, detection history intelligence, and dataset exploration.</div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -537,7 +544,18 @@ if page == "📊  Dashboard":
     best = metrics["best_model"]
     history = get_history()
 
-    # ── Metric cards ──
+    # Calculate real-time stats
+    total_preds = len(history)
+    flagged_count = 0
+    threat_rate = 0.0
+    avg_conf = 0.0
+
+    if total_preds > 0:
+        flagged_count = len(history[~history["prediction"].str.lower().isin(["not_cyberbullying", "not cyberbullying"])])
+        threat_rate = (flagged_count / total_preds) * 100
+        avg_conf = history["probability"].mean() * 100
+
+    # ── Top Metric KPI Cards ──
     c1, c2, c3, c4 = st.columns(4)
 
     with c1:
@@ -546,6 +564,7 @@ if page == "📊  Dashboard":
             <div class="metric-icon">🏆</div>
             <div class="metric-label">Best Model</div>
             <div class="metric-value" style="font-size: 1.3rem;">{best}</div>
+            <div style="font-size: 0.75rem; color: #10B981; margin-top: 4px;">Top Performing Pipeline</div>
         </div>
         """, unsafe_allow_html=True)
 
@@ -553,119 +572,340 @@ if page == "📊  Dashboard":
         st.markdown(f"""
         <div class="metric-card">
             <div class="metric-icon">🎯</div>
-            <div class="metric-label">Accuracy</div>
+            <div class="metric-label">Validation Accuracy</div>
             <div class="metric-value">{comparison[best]['accuracy']:.1%}</div>
+            <div style="font-size: 0.75rem; color: #6366F1; margin-top: 4px;">Macro F1: {comparison[best]['macro_f1']:.1%}</div>
         </div>
         """, unsafe_allow_html=True)
 
     with c3:
         st.markdown(f"""
         <div class="metric-card">
-            <div class="metric-icon">📏</div>
-            <div class="metric-label">Macro F1</div>
-            <div class="metric-value">{comparison[best]['macro_f1']:.1%}</div>
+            <div class="metric-icon">⚡</div>
+            <div class="metric-label">Threat Incident Rate</div>
+            <div class="metric-value" style="color: {'#EF4444' if threat_rate > 50 else '#F59E0B' if threat_rate > 20 else '#10B981'};">
+                {threat_rate:.1f}%
+            </div>
+            <div style="font-size: 0.75rem; color: #64748B; margin-top: 4px;">{flagged_count} Flagged of {total_preds} logged</div>
         </div>
         """, unsafe_allow_html=True)
 
     with c4:
-        total_preds = len(history)
         st.markdown(f"""
         <div class="metric-card">
-            <div class="metric-icon">📝</div>
-            <div class="metric-label">Total Predictions</div>
-            <div class="metric-value">{total_preds:,}</div>
+            <div class="metric-icon">📊</div>
+            <div class="metric-label">Avg Log Confidence</div>
+            <div class="metric-value">{avg_conf:.1f}%</div>
+            <div style="font-size: 0.75rem; color: #64748B; margin-top: 4px;">Historical Inference Mean</div>
         </div>
         """, unsafe_allow_html=True)
 
-    st.markdown("")
+    st.markdown("<br>", unsafe_allow_html=True)
 
-    # ── Model comparison chart ──
-    st.markdown('<div class="section-header">📈 Model Comparison</div>', unsafe_allow_html=True)
+    # ── Interactive Sub-Tabs ──
+    dash_tab1, dash_tab2, dash_tab3, dash_tab4 = st.tabs([
+        "⚡ Overview & Live Gauge",
+        "📈 Model Comparison Radar",
+        "🔍 Detection Intelligence",
+        "📚 Dataset Explorer",
+    ])
 
-    comparison_df = pd.DataFrame(comparison).T.reset_index()
-    comparison_df = comparison_df.rename(columns={"index": "Model"})
+    # ────────────────────────────────────────────────────────────
+    # TAB 1: OVERVIEW & LIVE GAUGE
+    # ────────────────────────────────────────────────────────────
+    with dash_tab1:
+        col_gauge, col_quick = st.columns([1, 1])
 
-    metric_names = ["accuracy", "precision", "recall", "macro_f1"]
-    fig = go.Figure()
+        with col_gauge:
+            st.markdown('<div class="section-header">🛡️ Live Threat Level Gauge</div>', unsafe_allow_html=True)
 
-    bar_colors = ["#6366F1", "#8B5CF6", "#A855F7", "#C084FC"]
-    for i, metric in enumerate(metric_names):
-        fig.add_trace(go.Bar(
-            name=metric.replace("_", " ").title(),
-            x=comparison_df["Model"],
-            y=comparison_df[metric],
-            marker_color=bar_colors[i],
-            text=[f"{v:.1%}" for v in comparison_df[metric]],
-            textposition="outside",
-            textfont=dict(size=11),
-        ))
-
-    fig.update_layout(
-        barmode="group",
-        plot_bgcolor="white",
-        paper_bgcolor="white",
-        yaxis=dict(
-            tickformat=".0%",
-            range=[0, 1.08],
-            gridcolor="#F1F5F9",
-            title="",
-        ),
-        xaxis=dict(title=""),
-        legend=dict(
-            orientation="h",
-            yanchor="bottom",
-            y=1.02,
-            xanchor="center",
-            x=0.5,
-        ),
-        margin=dict(t=50, b=30, l=50, r=20),
-        height=400,
-        font=dict(family="Inter"),
-    )
-    st.plotly_chart(fig, use_container_width=True)
-
-    # ── Prediction history distribution ──
-    if not history.empty:
-        col_a, col_b = st.columns(2)
-
-        with col_a:
-            st.markdown('<div class="section-header">🍩 Prediction Distribution</div>', unsafe_allow_html=True)
-            category_counts = history["prediction"].value_counts().reset_index()
-            category_counts.columns = ["Category", "Count"]
-            colors = [CATEGORY_COLORS.get(c, "#6366F1") for c in category_counts["Category"]]
-            fig_pie = px.pie(
-                category_counts,
-                names="Category",
-                values="Count",
-                hole=0.45,
-                color="Category",
-                color_discrete_map=CATEGORY_COLORS,
-            )
-            fig_pie.update_traces(
-                textposition="outside",
-                textinfo="label+percent",
-                textfont_size=11,
-            )
-            fig_pie.update_layout(
-                showlegend=False,
-                margin=dict(t=20, b=20, l=20, r=20),
-                height=360,
+            gauge_fig = go.Figure(go.Indicator(
+                mode="gauge+number+delta",
+                value=threat_rate,
+                domain={'x': [0, 1], 'y': [0, 1]},
+                title={'text': "Flagged Toxicity % in History", 'font': {'size': 16, 'family': 'Inter'}},
+                delta={'reference': 50, 'increasing': {'color': "#EF4444"}, 'decreasing': {'color': "#10B981"}},
+                gauge={
+                    'axis': {'range': [None, 100], 'tickwidth': 1, 'tickcolor': "#64748B"},
+                    'bar': {'color': "#6366F1", 'thickness': 0.28},
+                    'bgcolor': "white",
+                    'borderwidth': 2,
+                    'bordercolor': "#E2E8F0",
+                    'steps': [
+                        {'range': [0, 25], 'color': '#D1FAE5'},
+                        {'range': [25, 60], 'color': '#FEF3C7'},
+                        {'range': [60, 100], 'color': '#FEE2E2'}
+                    ],
+                    'threshold': {
+                        'line': {'color': "#DC2626", 'width': 4},
+                        'thickness': 0.75,
+                        'value': 75
+                    }
+                }
+            ))
+            gauge_fig.update_layout(
+                height=300,
+                margin=dict(t=30, b=10, l=30, r=30),
                 paper_bgcolor="white",
-                font=dict(family="Inter"),
+                font=dict(family="Inter")
             )
-            st.plotly_chart(fig_pie, use_container_width=True)
+            st.plotly_chart(gauge_fig, use_container_width=True)
 
-        with col_b:
-            st.markdown('<div class="section-header">📅 Recent Activity</div>', unsafe_allow_html=True)
-            recent = history.head(8)[["input_text", "prediction", "probability", "timestamp"]].copy()
-            recent["probability"] = recent["probability"].apply(lambda x: f"{x:.1%}")
-            recent.columns = ["Text", "Category", "Confidence", "Time"]
-            st.dataframe(
-                recent,
-                use_container_width=True,
-                hide_index=True,
-                height=340,
+            status_color = "#10B981" if threat_rate < 30 else "#F59E0B" if threat_rate < 60 else "#EF4444"
+            status_text = "LOW RISK ENVIRONMENT" if threat_rate < 30 else "MODERATE TOXICITY OBSERVED" if threat_rate < 60 else "ELEVATED HARASSMENT DETECTED"
+            st.markdown(f"""
+            <div style="text-align: center; font-weight: 700; color: {status_color}; font-size: 0.9rem; margin-top: -10px;">
+                STATUS: {status_text}
+            </div>
+            """, unsafe_allow_html=True)
+
+        with col_quick:
+            st.markdown('<div class="section-header">⚡ Instant Playground</div>', unsafe_allow_html=True)
+            st.caption("Click any preset sentence to test the pipeline right from the dashboard:")
+
+            preset_samples = [
+                ("👋 'Hello good morning everyone!'", "Hello good morning everyone! Hope you have a wonderful day."),
+                ("⚠️ 'Nobody likes you, leave this team'", "Nobody likes you, leave this team you are completely useless."),
+                ("💬 'Can you please review the attached PR?'", "Can you please review the attached pull request when you get some time?"),
+                ("🚨 'I will hunt and destroy you'", "I will hunt and destroy you if you do not delete that post right now.")
+            ]
+
+            selected_quick = None
+            for label, sample in preset_samples:
+                if st.button(label, key=f"quick_{label[:15]}", use_container_width=True):
+                    selected_quick = sample
+
+            quick_input = st.text_input("Or test custom sentence:", value=selected_quick or "", placeholder="Enter quick text to classify...")
+            if quick_input:
+                pred_label, pred_probs = predict_text(quick_input)
+                is_safe_q = pred_label.lower() in ["not_cyberbullying", "not cyberbullying"]
+                badge_bg = "#D1FAE5" if is_safe_q else "#FEE2E2"
+                badge_fg = "#065F46" if is_safe_q else "#991B1B"
+                st.markdown(f"""
+                <div style="background: white; border-radius: 10px; padding: 12px; border: 1px solid #E2E8F0; margin-top: 10px;">
+                    <div style="font-size: 0.8rem; color: #64748B;">Classification Result:</div>
+                    <span style="background: {badge_bg}; color: {badge_fg}; font-weight: 700; padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; display: inline-block; margin-top: 4px;">
+                        {pred_label.replace('_', ' ').title()} ({np.max(pred_probs):.1%} confidence)
+                    </span>
+                </div>
+                """, unsafe_allow_html=True)
+
+    # ────────────────────────────────────────────────────────────
+    # TAB 2: MODEL COMPARISON & RADAR
+    # ────────────────────────────────────────────────────────────
+    with dash_tab2:
+        st.markdown('<div class="section-header">📈 Comprehensive Model Evaluation Benchmark</div>', unsafe_allow_html=True)
+
+        col_radar, col_bars = st.columns([1, 1.2])
+
+        comparison_df = pd.DataFrame(comparison).T.reset_index().rename(columns={"index": "Model"})
+        metric_keys = ["accuracy", "precision", "recall", "macro_f1"]
+        radar_categories = ["Accuracy", "Precision", "Recall", "Macro F1"]
+
+        with col_radar:
+            radar_fig = go.Figure()
+            radar_colors = ["#6366F1", "#10B981", "#EC4899", "#F59E0B", "#8B5CF6"]
+
+            for idx, row in comparison_df.iterrows():
+                vals = [row[m] for m in metric_keys]
+                vals.append(vals[0])  # Close the radar loop
+                cat_loop = radar_categories + [radar_categories[0]]
+
+                radar_fig.add_trace(go.Scatterpolar(
+                    r=vals,
+                    theta=cat_loop,
+                    fill='toself',
+                    name=row["Model"],
+                    line=dict(color=radar_colors[idx % len(radar_colors)], width=2),
+                    opacity=0.65
+                ))
+
+            radar_fig.update_layout(
+                polar=dict(
+                    radialaxis=dict(
+                        visible=True,
+                        range=[0.70, 0.90],
+                        tickformat=".0%",
+                        gridcolor="#E2E8F0"
+                    ),
+                    bgcolor="white"
+                ),
+                showlegend=True,
+                legend=dict(orientation="h", yanchor="bottom", y=-0.25, xanchor="center", x=0.5),
+                height=380,
+                margin=dict(t=20, b=40, l=30, r=30),
+                paper_bgcolor="white",
+                font=dict(family="Inter", size=11)
             )
+            st.plotly_chart(radar_fig, use_container_width=True)
+
+        with col_bars:
+            metric_choice = st.selectbox(
+                "Filter Benchmark Metric",
+                ["Macro F1 (Primary)", "Accuracy", "Precision", "Recall"],
+                key="bench_metric_select"
+            )
+            selected_key = "macro_f1" if "Macro" in metric_choice else metric_choice.lower()
+
+            bar_fig = px.bar(
+                comparison_df.sort_values(by=selected_key, ascending=True),
+                x=selected_key,
+                y="Model",
+                orientation='h',
+                color="Model",
+                text=comparison_df[selected_key].apply(lambda x: f"{x:.2%}"),
+                color_discrete_sequence=["#8B5CF6", "#6366F1", "#3B82F6", "#10B981", "#F59E0B"]
+            )
+            bar_fig.update_layout(
+                xaxis=dict(tickformat=".0%", range=[0, 1.0], gridcolor="#F1F5F9", title="Score"),
+                yaxis=dict(title=""),
+                showlegend=False,
+                height=350,
+                paper_bgcolor="white",
+                plot_bgcolor="white",
+                font=dict(family="Inter")
+            )
+            st.plotly_chart(bar_fig, use_container_width=True)
+
+        # Full benchmark dataframe
+        st.markdown("**Metric Summary Table**")
+        styled_df = comparison_df.copy()
+        for m in metric_keys:
+            styled_df[m] = styled_df[m].apply(lambda x: f"{x:.2%}")
+        st.dataframe(styled_df, use_container_width=True, hide_index=True)
+
+    # ────────────────────────────────────────────────────────────
+    # TAB 3: DETECTION INTELLIGENCE
+    # ────────────────────────────────────────────────────────────
+    with dash_tab3:
+        if history.empty:
+            st.info("ℹ️ No historical predictions logged yet. Run tests in 'Live Detection' or 'Batch Analysis' to populate analytics.")
+        else:
+            col_d1, col_d2 = st.columns(2)
+
+            with col_d1:
+                st.markdown('<div class="section-header">🍩 Category Distribution</div>', unsafe_allow_html=True)
+                category_counts = history["prediction"].value_counts().reset_index()
+                category_counts.columns = ["Category", "Count"]
+
+                fig_pie = px.pie(
+                    category_counts,
+                    names="Category",
+                    values="Count",
+                    hole=0.45,
+                    color="Category",
+                    color_discrete_map=CATEGORY_COLORS,
+                )
+                fig_pie.update_traces(
+                    textposition="outside",
+                    textinfo="label+percent",
+                    textfont_size=11,
+                )
+                fig_pie.update_layout(
+                    showlegend=False,
+                    margin=dict(t=20, b=20, l=20, r=20),
+                    height=340,
+                    paper_bgcolor="white",
+                    font=dict(family="Inter"),
+                )
+                st.plotly_chart(fig_pie, use_container_width=True)
+
+            with col_d2:
+                st.markdown('<div class="section-header">📊 Confidence Score Histogram</div>', unsafe_allow_html=True)
+                fig_hist = px.histogram(
+                    history,
+                    x="probability",
+                    nbins=12,
+                    color="prediction",
+                    color_discrete_map=CATEGORY_COLORS,
+                    labels={"probability": "Model Confidence", "count": "Frequency"}
+                )
+                fig_hist.update_layout(
+                    plot_bgcolor="white",
+                    paper_bgcolor="white",
+                    xaxis=dict(tickformat=".0%", gridcolor="#F1F5F9", title="Confidence Level"),
+                    yaxis=dict(gridcolor="#F1F5F9", title="Predictions Count"),
+                    height=340,
+                    margin=dict(t=20, b=20, l=20, r=20),
+                    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5),
+                    font=dict(family="Inter", size=10)
+                )
+                st.plotly_chart(fig_hist, use_container_width=True)
+
+            # Activity feed with interactive filter
+            st.markdown('<div class="section-header">📋 Interactive Activity Stream</div>', unsafe_allow_html=True)
+            filter_cat = st.selectbox(
+                "Filter Activity by Prediction Category",
+                ["All Categories"] + list(history["prediction"].unique()),
+                key="dash_hist_filter"
+            )
+            filtered_hist = history if filter_cat == "All Categories" else history[history["prediction"] == filter_cat]
+
+            view_df = filtered_hist.head(15)[["id", "input_text", "prediction", "probability", "timestamp"]].copy()
+            view_df["probability"] = view_df["probability"].apply(lambda x: f"{x:.1%}")
+            view_df.columns = ["ID", "Message Text", "Assigned Class", "Model Confidence", "Logged Timestamp"]
+            st.dataframe(view_df, use_container_width=True, hide_index=True)
+
+    # ────────────────────────────────────────────────────────────
+    # TAB 4: DATASET EXPLORER
+    # ────────────────────────────────────────────────────────────
+    with dash_tab4:
+        st.markdown('<div class="section-header">📚 Training Corpus Distribution & Sample Explorer</div>', unsafe_allow_html=True)
+
+        dataset_df = load_dataset_sample()
+        if dataset_df is not None:
+            col_ds1, col_ds2 = st.columns([1, 1.2])
+
+            with col_ds1:
+                class_counts = dataset_df["cyberbullying_type"].value_counts().reset_index()
+                class_counts.columns = ["Class", "Count"]
+
+                ds_pie = px.bar(
+                    class_counts,
+                    x="Class",
+                    y="Count",
+                    color="Class",
+                    color_discrete_map=CATEGORY_COLORS,
+                    text="Count"
+                )
+                ds_pie.update_layout(
+                    plot_bgcolor="white",
+                    paper_bgcolor="white",
+                    yaxis=dict(gridcolor="#F1F5F9"),
+                    showlegend=False,
+                    height=340,
+                    margin=dict(t=20, b=20, l=20, r=20),
+                    font=dict(family="Inter")
+                )
+                st.plotly_chart(ds_pie, use_container_width=True)
+                st.caption(f"Corpus size: **{len(dataset_df):,}** balanced annotated samples across 6 classes.")
+
+            with col_ds2:
+                st.markdown("**Interactive Dataset Filter**")
+                selected_ds_class = st.selectbox(
+                    "Filter by Cyberbullying Category:",
+                    ["All Categories"] + sorted(list(dataset_df["cyberbullying_type"].unique())),
+                    key="ds_filter_class"
+                )
+                search_term = st.text_input("Search corpus by keyword:", "", placeholder="Type keywords e.g. school, friend...")
+
+                filtered_corpus = dataset_df
+                if selected_ds_class != "All Categories":
+                    filtered_corpus = filtered_corpus[filtered_corpus["cyberbullying_type"] == selected_ds_class]
+                if search_term.strip():
+                    filtered_corpus = filtered_corpus[filtered_corpus["tweet_text"].str.contains(search_term, case=False, na=False)]
+
+                st.write(f"Showing **{len(filtered_corpus):,}** matching samples (displaying first 10):")
+                st.dataframe(
+                    filtered_corpus[["tweet_text", "cyberbullying_type"]].head(10).rename(
+                        columns={"tweet_text": "Corpus Text", "cyberbullying_type": "Annotated Label"}
+                    ),
+                    use_container_width=True,
+                    hide_index=True,
+                    height=260
+                )
+        else:
+            st.warning("⚠️ Training CSV (`cyber.csv`) not found in workspace.")
 
 # ============================================================
 # 9. LIVE DETECTION
