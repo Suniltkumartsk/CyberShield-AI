@@ -1,0 +1,32 @@
+{
+    "best_model": "Logistic Regression",
+    "model_comparison": {
+        "Logistic Regression": {
+            "accuracy": 0.8277,
+            "precision": 0.8334,
+            "recall": 0.827,
+            "macro_f1": 0.8281
+        },
+        "Naive Bayes": {
+            "accuracy": 0.7681,
+            "precision": 0.7611,
+            "recall": 0.7671,
+            "macro_f1": 0.7593
+        },
+        "LinearSVM": {
+            "accuracy": 0.8232,
+            "precision": 0.826,
+            "recall": 0.8224,
+            "macro_f1": 0.8228
+        }
+    },
+    "classes": [
+        "age",
+        "ethnicity",
+        "gender",
+        "not_cyberbullying",
+        "other_cyberbullying",
+        "religion"
+    ],
+    "test_size": 0.2
+}
