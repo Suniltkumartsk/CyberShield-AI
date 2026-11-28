@@ -20,6 +20,7 @@
 - [Installation & Setup](#-installation--setup)
 - [Running the Project](#-running-the-project)
 - [Explainable AI (LIME)](#-explainable-ai-lime)
+- [Current Limitations & Future Roadmap](#-current-limitations--future-roadmap)
 - [License & Acknowledgments](#-license)
 
 ---
@@ -159,6 +160,21 @@ CyberShield features built-in **Local Interpretable Model-agnostic Explanations 
 - **Explainability:** LIME (LimeTextExplainer)
 - **Web UI & Charts:** Streamlit, Plotly Express, Plotly Graph Objects
 - **Storage:** SQLite3
+
+---
+
+## 🔮 Current Limitations & Future Roadmap
+
+Through rigorous testing against **25 challenging real-world edge cases** (including subtle harassment, sarcasm, friendly banter, and gaslighting), we identified critical frontiers where classical lexical NLP models encounter boundaries. Below is our engineering roadmap for future iterations:
+
+| Challenge / Current Struggle | Observed Model Failure | Engineering Solution & Roadmap |
+| :--- | :--- | :--- |
+| **1. Sarcasm & Inverted Polarity** | Phrases like *"Congratulations on making the simplest task look impossible"* are falsely classified as safe because positive surface words (*"congratulations"*, *"simplest"*) mask the toxic intent. | Fine-tune deep bidirectional Transformer architectures (**DeBERTa-v3 / RoBERTa-large**) pre-trained on conversational sarcasm and sentiment contrast datasets. |
+| **2. Friendly Teasing vs. Hostility** | Teasing among close peers (*"I hate you for finishing the last pizza slice 😂"* or *"You're an idiot, but my best friend"*) triggers false flags on isolated words like `hate` and `idiot`. | Implement an **Emoji & Camaraderie Sentiment Modulation Layer** that analyzes positive qualifiers, laughter tokens (`😂`, `lol`, `haha`), and relationship markers before computing threat risk. |
+| **3. Victim Boundary Setting** | A harassment victim asserting boundaries (*"Stop messaging me. I've told you several times I'm not interested"*) is mislabeled as an aggressor due to conflict co-occurrence terms. | Develop a **Speaker Intent & Stance Classifier** (Aggressor vs. Defender) to separate self-defense and rejection language from abusive bullying. |
+| **4. Exclusion & Dogpiling Without Profanity** | Subtle mob harassment (*"Everyone go check his profile and see how embarrassing his posts are"* or *"We created another group chat without you"*) evades keyword filters because individual words are polite. | Transition from single-tweet inference to **Thread-Level Context Modeling & Social Graph Analysis** to catch collective brigading, ostracization, and peer exclusion. |
+| **5. Multilingual & Code-Mixed Text** | The current system is constrained to English text. Multilingual harassment or code-mixed dialects (e.g., Hinglish, Spanglish) are dropped as Out-Of-Vocabulary (OOV). | Integrate **XLM-RoBERTa / mBERT** fine-tuned on multilingual hate-speech datasets with automated script transliteration and code-switching normalization. |
+| **6. Enterprise Production Deployment** | Currently runs locally as a Streamlit prototype application. | Containerize with **Docker**, package model serving as an asynchronous **FastAPI microservice**, and integrate Redis caching for ultra-low latency moderation queues. |
 
 ---
 
