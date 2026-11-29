@@ -27,56 +27,67 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# ── Color palette ──
+# ── Color palette: Cyber Defense Dark Edition ──
 COLORS = {
-    "primary":    "#6366F1",   # indigo-500
-    "success":    "#10B981",   # emerald-500
-    "warning":    "#F59E0B",   # amber-500
-    "danger":     "#EF4444",   # red-500
-    "info":       "#3B82F6",   # blue-500
-    "bg_card":    "#FFFFFF",
-    "bg_page":    "#F8FAFC",
-    "text_dark":  "#0F172A",
-    "text_muted": "#64748B",
-    "border":     "#E2E8F0",
+    "primary":    "#06B6D4",   # Electric Cyan
+    "primary_dark":"#0891B2",
+    "accent":     "#3B82F6",   # Cyber Blue
+    "success":    "#10B981",   # Emerald Safe
+    "warning":    "#F59E0B",   # Amber Warning
+    "danger":     "#EF4444",   # Crimson Alert
+    "bg_main":    "#0B1120",   # Deep Slate Night
+    "bg_card":    "#131E32",   # Dark Slate Navy Card
+    "bg_hover":   "#1B2945",   # Card hover
+    "text_main":  "#F8FAFC",   # White text
+    "text_muted": "#94A3B8",   # Muted grey text
+    "border":     "#1E293B",   # Subtle border
+    "glow":       "rgba(6, 182, 212, 0.15)",
 }
 
 CATEGORY_COLORS = {
-    "age":                 "#F59E0B",
-    "ethnicity":           "#EF4444",
-    "gender":              "#EC4899",
-    "religion":            "#8B5CF6",
-    "other_cyberbullying": "#F97316",
-    "not_cyberbullying":   "#10B981",
+    "age":                 "#F59E0B",   # Amber
+    "ethnicity":           "#EF4444",   # Crimson
+    "gender":              "#EC4899",   # Fuchsia
+    "religion":            "#8B5CF6",   # Purple
+    "other_cyberbullying": "#F97316",   # Orange
+    "not_cyberbullying":   "#10B981",   # Emerald
 }
 
-# ── Custom CSS ──
+# ── Custom CSS: Cyber Defense Dark ──
 st.markdown("""
 <style>
-/* ---- Global ---- */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+/* ---- Global Dark Theme ---- */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
 
-html, body, [class*="css"] {
-    font-family: 'Inter', sans-serif;
+html, body, [class*="css"], .stApp {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background-color: #0B1120 !important;
+    color: #F8FAFC !important;
 }
 
 .main {
-    background-color: #F8FAFC;
+    background-color: #0B1120;
 }
 
 .block-container {
     padding-top: 1.5rem;
     padding-bottom: 2rem;
-    max-width: 1200px;
+    max-width: 1240px;
+}
+
+/* Headers */
+h1, h2, h3, h4, h5, h6, .stMarkdown p {
+    color: #F8FAFC;
 }
 
 /* ---- Hero header ---- */
 .hero-container {
-    background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 50%, #A855F7 100%);
-    padding: 2.5rem 2rem;
+    background: linear-gradient(135deg, #0F172A 0%, #1E293B 50%, #0891B2 100%);
+    padding: 2.2rem 2rem;
     border-radius: 16px;
     margin-bottom: 1.5rem;
-    color: white;
+    border: 1px solid rgba(6, 182, 212, 0.3);
+    box-shadow: 0 8px 32px rgba(6, 182, 212, 0.12);
     position: relative;
     overflow: hidden;
 }
@@ -88,113 +99,120 @@ html, body, [class*="css"] {
     right: -20%;
     width: 400px;
     height: 400px;
-    background: rgba(255,255,255,0.08);
+    background: radial-gradient(circle, rgba(6, 182, 212, 0.18) 0%, transparent 70%);
     border-radius: 50%;
 }
 
 .hero-title {
     font-size: 2rem;
-    font-weight: 700;
-    margin: 0 0 0.3rem 0;
-    color: white !important;
+    font-weight: 800;
+    margin: 0 0 0.4rem 0;
+    color: #F8FAFC !important;
+    letter-spacing: -0.5px;
 }
 
 .hero-subtitle {
-    font-size: 1rem;
-    opacity: 0.9;
+    font-size: 0.95rem;
+    color: #94A3B8 !important;
     margin: 0;
     font-weight: 400;
-    color: rgba(255,255,255,0.9) !important;
 }
 
 /* ---- Metric cards ---- */
 .metric-card {
-    background: white;
-    padding: 1.4rem 1.2rem;
+    background: #131E32;
+    padding: 1.3rem 1.1rem;
     border-radius: 14px;
-    border: 1px solid #E2E8F0;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    border: 1px solid #1E293B;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
     text-align: center;
-    transition: transform 0.2s, box-shadow 0.2s;
+    transition: all 0.25s ease;
 }
 
 .metric-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    transform: translateY(-3px);
+    border-color: #06B6D4;
+    box-shadow: 0 8px 24px rgba(6, 182, 212, 0.2);
 }
 
 .metric-value {
     font-size: 1.8rem;
-    font-weight: 700;
-    color: #0F172A;
+    font-weight: 800;
+    color: #38BDF8;
     margin: 0.3rem 0;
+    font-family: 'JetBrains Mono', monospace;
 }
 
 .metric-label {
-    font-size: 0.82rem;
-    font-weight: 500;
-    color: #64748B;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #94A3B8;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.8px;
 }
 
 .metric-icon {
-    font-size: 1.6rem;
+    font-size: 1.5rem;
     margin-bottom: 0.2rem;
 }
 
 /* ---- Section headers ---- */
 .section-header {
-    font-size: 1.25rem;
-    font-weight: 600;
-    color: #0F172A;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #F8FAFC;
     margin: 1.5rem 0 1rem 0;
-    padding-bottom: 0.5rem;
-    border-bottom: 2px solid #6366F1;
+    padding-bottom: 0.4rem;
+    border-bottom: 2px solid #06B6D4;
     display: inline-block;
+    letter-spacing: -0.3px;
 }
 
 /* ---- Result cards ---- */
 .result-card {
     padding: 1.5rem;
     border-radius: 14px;
-    border: 1px solid #E2E8F0;
-    background: white;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    background: #131E32;
+    border: 1px solid #1E293B;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3);
     margin-bottom: 1rem;
 }
 
 .result-safe {
     border-left: 5px solid #10B981;
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.08) 0%, #131E32 100%);
 }
 
 .result-warning {
     border-left: 5px solid #EF4444;
+    background: linear-gradient(90deg, rgba(239, 68, 68, 0.08) 0%, #131E32 100%);
 }
 
 .result-label {
     font-size: 0.75rem;
-    font-weight: 600;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.8px;
     margin-bottom: 0.4rem;
 }
 
 .result-prediction {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: #0F172A;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #F8FAFC;
     margin: 0.3rem 0;
 }
 
 .result-confidence {
     font-size: 0.9rem;
-    color: #64748B;
+    color: #94A3B8;
+    font-family: 'JetBrains Mono', monospace;
 }
 
-/* ---- Sidebar ---- */
+/* ---- Sidebar Dark ---- */
 section[data-testid="stSidebar"] {
-    background-color: #0F172A;
+    background-color: #070D18 !important;
+    border-right: 1px solid #1E293B;
 }
 
 section[data-testid="stSidebar"] * {
@@ -202,13 +220,14 @@ section[data-testid="stSidebar"] * {
 }
 
 section[data-testid="stSidebar"] .stRadio label {
-    padding: 0.5rem 0.8rem;
+    padding: 0.6rem 0.9rem;
     border-radius: 8px;
-    transition: background-color 0.2s;
+    transition: all 0.2s;
 }
 
 section[data-testid="stSidebar"] .stRadio label:hover {
-    background-color: rgba(99, 102, 241, 0.15);
+    background-color: rgba(6, 182, 212, 0.15) !important;
+    color: #38BDF8 !important;
 }
 
 /* ---- Badges ---- */
@@ -216,41 +235,43 @@ section[data-testid="stSidebar"] .stRadio label:hover {
     display: inline-block;
     padding: 0.25rem 0.65rem;
     border-radius: 9999px;
-    font-size: 0.75rem;
-    font-weight: 600;
+    font-size: 0.72rem;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.6px;
 }
 
 .badge-safe {
-    background: #D1FAE5;
-    color: #065F46;
+    background: rgba(16, 185, 129, 0.18);
+    color: #34D399;
+    border: 1px solid rgba(16, 185, 129, 0.4);
 }
 
 .badge-danger {
-    background: #FEE2E2;
-    color: #991B1B;
+    background: rgba(239, 68, 68, 0.18);
+    color: #F87171;
+    border: 1px solid rgba(239, 68, 68, 0.4);
 }
 
 /* ---- Info boxes ---- */
 .info-box {
-    background: #EEF2FF;
-    border: 1px solid #C7D2FE;
+    background: #0E1E38;
+    border: 1px solid #1E3A8A;
     border-radius: 12px;
     padding: 1rem 1.2rem;
-    color: #3730A3;
+    color: #93C5FD;
     font-size: 0.9rem;
     margin-bottom: 1rem;
 }
 
 /* ---- Progress bars ---- */
 .prob-bar-container {
-    background: #F1F5F9;
+    background: #0B132B;
     border-radius: 8px;
     overflow: hidden;
     height: 28px;
     margin-bottom: 0.5rem;
-    position: relative;
+    border: 1px solid #1E293B;
 }
 
 .prob-bar-fill {
@@ -260,32 +281,83 @@ section[data-testid="stSidebar"] .stRadio label:hover {
     align-items: center;
     padding-left: 10px;
     font-size: 0.78rem;
-    font-weight: 600;
+    font-weight: 700;
     color: white;
+    font-family: 'JetBrains Mono', monospace;
     transition: width 0.6s ease;
     min-width: fit-content;
 }
 
 .prob-bar-label {
     font-size: 0.82rem;
-    font-weight: 500;
-    color: #334155;
+    font-weight: 600;
+    color: #CBD5E1;
     margin-bottom: 0.2rem;
+}
+
+/* ---- Tabs styling ---- */
+button[data-baseweb="tab"] {
+    color: #94A3B8 !important;
+    background-color: transparent !important;
+    border-radius: 6px !important;
+    font-weight: 600 !important;
+    padding: 0.6rem 1rem !important;
+}
+
+button[data-baseweb="tab"][aria-selected="true"] {
+    color: #06B6D4 !important;
+    border-bottom-color: #06B6D4 !important;
+}
+
+/* ---- Inputs & TextAreas ---- */
+div[data-baseweb="textarea"] textarea, div[data-baseweb="input"] input {
+    background-color: #131E32 !important;
+    color: #F8FAFC !important;
+    border: 1px solid #1E293B !important;
+    border-radius: 10px !important;
+}
+
+div[data-baseweb="textarea"] textarea:focus, div[data-baseweb="input"] input:focus {
+    border-color: #06B6D4 !important;
+    box-shadow: 0 0 0 1px #06B6D4 !important;
+}
+
+/* ---- Buttons ---- */
+button[kind="primary"] {
+    background: linear-gradient(135deg, #0891B2 0%, #06B6D4 100%) !important;
+    color: #0B1120 !important;
+    font-weight: 700 !important;
+    border: none !important;
+    border-radius: 8px !important;
+    box-shadow: 0 4px 14px rgba(6, 182, 212, 0.35) !important;
+}
+
+button[kind="secondary"] {
+    background-color: #131E32 !important;
+    color: #F8FAFC !important;
+    border: 1px solid #1E293B !important;
+    border-radius: 8px !important;
+}
+
+button[kind="secondary"]:hover {
+    border-color: #06B6D4 !important;
+    color: #06B6D4 !important;
 }
 
 /* ---- Tables ---- */
 [data-testid="stDataFrame"] {
     border-radius: 12px;
     overflow: hidden;
+    border: 1px solid #1E293B;
 }
 
 /* ---- Footer ---- */
 .footer {
     text-align: center;
-    color: #94A3B8;
+    color: #64748B;
     font-size: 0.8rem;
     padding: 2rem 0 1rem 0;
-    border-top: 1px solid #E2E8F0;
+    border-top: 1px solid #1E293B;
     margin-top: 2rem;
 }
 
@@ -293,7 +365,6 @@ section[data-testid="stSidebar"] .stRadio label:hover {
 header[data-testid="stHeader"] {
     background: transparent;
 }
-
 </style>
 """, unsafe_allow_html=True)
 
@@ -478,12 +549,12 @@ def render_probability_bars(probabilities, classes_list):
 with st.sidebar:
     st.markdown("""
     <div style="text-align: center; padding: 1.2rem 0;">
-        <div style="font-size: 2.4rem;">🛡️</div>
-        <div style="font-size: 1.3rem; font-weight: 700; color: #A5B4FC !important; margin-top: 0.3rem;">
+        <div style="font-size: 2.6rem; filter: drop-shadow(0 0 12px rgba(6, 182, 212, 0.4));">🛡️</div>
+        <div style="font-size: 1.35rem; font-weight: 800; color: #38BDF8 !important; margin-top: 0.3rem; letter-spacing: -0.5px;">
             CyberShield
         </div>
-        <div style="font-size: 0.8rem; color: #94A3B8 !important; margin-top: 0.2rem;">
-            AI-Powered Cyberbullying Detection
+        <div style="font-size: 0.78rem; color: #94A3B8 !important; margin-top: 0.2rem; font-weight: 500;">
+            AI Cyberbullying Defense Hub
         </div>
     </div>
     """, unsafe_allow_html=True)
@@ -508,21 +579,21 @@ with st.sidebar:
     best_name = metrics["best_model"]
     best_f1 = metrics["model_comparison"][best_name]["macro_f1"]
     st.markdown(f"""
-    <div style="background: rgba(99, 102, 241, 0.12); border-radius: 10px; padding: 0.9rem; text-align: center;">
-        <div style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase;
-                    letter-spacing: 0.5px; color: #A5B4FC !important;">Active Model</div>
-        <div style="font-size: 0.95rem; font-weight: 600; color: #E2E8F0 !important; margin-top: 0.3rem;">
+    <div style="background: rgba(6, 182, 212, 0.08); border: 1px solid rgba(6, 182, 212, 0.25); border-radius: 12px; padding: 0.9rem; text-align: center;">
+        <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+                    letter-spacing: 0.6px; color: #38BDF8 !important;">Active Defense Model</div>
+        <div style="font-size: 0.95rem; font-weight: 700; color: #F8FAFC !important; margin-top: 0.3rem;">
             {best_name}
         </div>
-        <div style="font-size: 0.8rem; color: #94A3B8 !important; margin-top: 0.2rem;">
+        <div style="font-size: 0.8rem; color: #34D399 !important; margin-top: 0.2rem; font-family: 'JetBrains Mono', monospace;">
             F1 Score: {best_f1:.2%}
         </div>
     </div>
     """, unsafe_allow_html=True)
 
     st.markdown("""
-    <div class="footer" style="border-top: 1px solid rgba(255,255,255,0.1); margin-top: 1.5rem;">
-        Built with Streamlit & Scikit-Learn
+    <div class="footer" style="border-top: 1px solid #1E293B; margin-top: 1.5rem; color: #64748B !important;">
+        CyberShield &bull; Defense Ops Edition
     </div>
     """, unsafe_allow_html=True)
 
@@ -623,21 +694,22 @@ if page == "📊  Dashboard":
                 mode="gauge+number+delta",
                 value=threat_rate,
                 domain={'x': [0, 1], 'y': [0, 1]},
-                title={'text': "Flagged Toxicity % in History", 'font': {'size': 16, 'family': 'Inter'}},
+                title={'text': "Flagged Toxicity % in History", 'font': {'size': 15, 'family': 'Inter', 'color': '#F8FAFC'}},
+                number={'font': {'color': '#38BDF8', 'family': 'JetBrains Mono'}},
                 delta={'reference': 50, 'increasing': {'color': "#EF4444"}, 'decreasing': {'color': "#10B981"}},
                 gauge={
-                    'axis': {'range': [None, 100], 'tickwidth': 1, 'tickcolor': "#64748B"},
-                    'bar': {'color': "#6366F1", 'thickness': 0.28},
-                    'bgcolor': "white",
-                    'borderwidth': 2,
-                    'bordercolor': "#E2E8F0",
+                    'axis': {'range': [None, 100], 'tickwidth': 1, 'tickcolor': "#64748B", 'tickfont': {'color': '#94A3B8'}},
+                    'bar': {'color': "#06B6D4", 'thickness': 0.28},
+                    'bgcolor': "#0B132B",
+                    'borderwidth': 1,
+                    'bordercolor': "#1E293B",
                     'steps': [
-                        {'range': [0, 25], 'color': '#D1FAE5'},
-                        {'range': [25, 60], 'color': '#FEF3C7'},
-                        {'range': [60, 100], 'color': '#FEE2E2'}
+                        {'range': [0, 25], 'color': 'rgba(16, 185, 129, 0.2)'},
+                        {'range': [25, 60], 'color': 'rgba(245, 158, 11, 0.2)'},
+                        {'range': [60, 100], 'color': 'rgba(239, 68, 68, 0.2)'}
                     ],
                     'threshold': {
-                        'line': {'color': "#DC2626", 'width': 4},
+                        'line': {'color': "#EF4444", 'width': 3},
                         'thickness': 0.75,
                         'value': 75
                     }
@@ -646,8 +718,9 @@ if page == "📊  Dashboard":
             gauge_fig.update_layout(
                 height=300,
                 margin=dict(t=30, b=10, l=30, r=30),
-                paper_bgcolor="white",
-                font=dict(family="Inter")
+                paper_bgcolor="#131E32",
+                plot_bgcolor="#131E32",
+                font=dict(family="Inter", color="#F8FAFC")
             )
             st.plotly_chart(gauge_fig, use_container_width=True)
 
@@ -679,12 +752,12 @@ if page == "📊  Dashboard":
             if quick_input:
                 pred_label, pred_probs = predict_text(quick_input)
                 is_safe_q = pred_label.lower() in ["not_cyberbullying", "not cyberbullying"]
-                badge_bg = "#D1FAE5" if is_safe_q else "#FEE2E2"
-                badge_fg = "#065F46" if is_safe_q else "#991B1B"
+                badge_bg = "rgba(16, 185, 129, 0.2)" if is_safe_q else "rgba(239, 68, 68, 0.2)"
+                badge_fg = "#34D399" if is_safe_q else "#F87171"
                 st.markdown(f"""
-                <div style="background: white; border-radius: 10px; padding: 12px; border: 1px solid #E2E8F0; margin-top: 10px;">
-                    <div style="font-size: 0.8rem; color: #64748B;">Classification Result:</div>
-                    <span style="background: {badge_bg}; color: {badge_fg}; font-weight: 700; padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; display: inline-block; margin-top: 4px;">
+                <div style="background: #131E32; border-radius: 10px; padding: 14px; border: 1px solid #1E293B; margin-top: 10px;">
+                    <div style="font-size: 0.8rem; color: #94A3B8;">Classification Result:</div>
+                    <span style="background: {badge_bg}; color: {badge_fg}; font-weight: 700; padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; display: inline-block; margin-top: 6px; border: 1px solid {badge_fg}55;">
                         {pred_label.replace('_', ' ').title()} ({np.max(pred_probs):.1%} confidence)
                     </span>
                 </div>
@@ -704,7 +777,7 @@ if page == "📊  Dashboard":
 
         with col_radar:
             radar_fig = go.Figure()
-            radar_colors = ["#6366F1", "#10B981", "#EC4899", "#F59E0B", "#8B5CF6"]
+            radar_colors = ["#06B6D4", "#10B981", "#EC4899", "#F59E0B", "#8B5CF6"]
 
             for idx, row in comparison_df.iterrows():
                 vals = [row[m] for m in metric_keys]
@@ -726,16 +799,19 @@ if page == "📊  Dashboard":
                         visible=True,
                         range=[0.70, 0.90],
                         tickformat=".0%",
-                        gridcolor="#E2E8F0"
+                        gridcolor="#1E293B",
+                        linecolor="#1E293B"
                     ),
-                    bgcolor="white"
+                    angularaxis=dict(gridcolor="#1E293B", linecolor="#1E293B"),
+                    bgcolor="#131E32"
                 ),
                 showlegend=True,
-                legend=dict(orientation="h", yanchor="bottom", y=-0.25, xanchor="center", x=0.5),
+                legend=dict(orientation="h", yanchor="bottom", y=-0.25, xanchor="center", x=0.5, font=dict(color="#F8FAFC")),
                 height=380,
                 margin=dict(t=20, b=40, l=30, r=30),
-                paper_bgcolor="white",
-                font=dict(family="Inter", size=11)
+                paper_bgcolor="#131E32",
+                plot_bgcolor="#131E32",
+                font=dict(family="Inter", size=11, color="#F8FAFC")
             )
             st.plotly_chart(radar_fig, use_container_width=True)
 
@@ -754,16 +830,16 @@ if page == "📊  Dashboard":
                 orientation='h',
                 color="Model",
                 text=comparison_df[selected_key].apply(lambda x: f"{x:.2%}"),
-                color_discrete_sequence=["#8B5CF6", "#6366F1", "#3B82F6", "#10B981", "#F59E0B"]
+                color_discrete_sequence=["#06B6D4", "#38BDF8", "#3B82F6", "#10B981", "#8B5CF6"]
             )
             bar_fig.update_layout(
-                xaxis=dict(tickformat=".0%", range=[0, 1.0], gridcolor="#F1F5F9", title="Score"),
-                yaxis=dict(title=""),
+                xaxis=dict(tickformat=".0%", range=[0, 1.0], gridcolor="#1E293B", title="Score", tickfont=dict(color="#94A3B8"), titlefont=dict(color="#CBD5E1")),
+                yaxis=dict(title="", tickfont=dict(color="#F8FAFC")),
                 showlegend=False,
                 height=350,
-                paper_bgcolor="white",
-                plot_bgcolor="white",
-                font=dict(family="Inter")
+                paper_bgcolor="#131E32",
+                plot_bgcolor="#131E32",
+                font=dict(family="Inter", color="#F8FAFC")
             )
             st.plotly_chart(bar_fig, use_container_width=True)
 
@@ -800,13 +876,14 @@ if page == "📊  Dashboard":
                     textposition="outside",
                     textinfo="label+percent",
                     textfont_size=11,
+                    textfont_color="#F8FAFC"
                 )
                 fig_pie.update_layout(
                     showlegend=False,
                     margin=dict(t=20, b=20, l=20, r=20),
                     height=340,
-                    paper_bgcolor="white",
-                    font=dict(family="Inter"),
+                    paper_bgcolor="#131E32",
+                    font=dict(family="Inter", color="#F8FAFC"),
                 )
                 st.plotly_chart(fig_pie, use_container_width=True)
 
@@ -821,14 +898,14 @@ if page == "📊  Dashboard":
                     labels={"probability": "Model Confidence", "count": "Frequency"}
                 )
                 fig_hist.update_layout(
-                    plot_bgcolor="white",
-                    paper_bgcolor="white",
-                    xaxis=dict(tickformat=".0%", gridcolor="#F1F5F9", title="Confidence Level"),
-                    yaxis=dict(gridcolor="#F1F5F9", title="Predictions Count"),
+                    plot_bgcolor="#131E32",
+                    paper_bgcolor="#131E32",
+                    xaxis=dict(tickformat=".0%", gridcolor="#1E293B", title="Confidence Level", tickfont=dict(color="#94A3B8"), titlefont=dict(color="#CBD5E1")),
+                    yaxis=dict(gridcolor="#1E293B", title="Predictions Count", tickfont=dict(color="#94A3B8"), titlefont=dict(color="#CBD5E1")),
                     height=340,
                     margin=dict(t=20, b=20, l=20, r=20),
-                    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5),
-                    font=dict(family="Inter", size=10)
+                    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5, font=dict(color="#F8FAFC")),
+                    font=dict(family="Inter", size=10, color="#F8FAFC")
                 )
                 st.plotly_chart(fig_hist, use_container_width=True)
 
@@ -869,13 +946,14 @@ if page == "📊  Dashboard":
                     text="Count"
                 )
                 ds_pie.update_layout(
-                    plot_bgcolor="white",
-                    paper_bgcolor="white",
-                    yaxis=dict(gridcolor="#F1F5F9"),
+                    plot_bgcolor="#131E32",
+                    paper_bgcolor="#131E32",
+                    xaxis=dict(tickfont=dict(color="#CBD5E1")),
+                    yaxis=dict(gridcolor="#1E293B", tickfont=dict(color="#94A3B8")),
                     showlegend=False,
                     height=340,
                     margin=dict(t=20, b=20, l=20, r=20),
-                    font=dict(family="Inter")
+                    font=dict(family="Inter", color="#F8FAFC")
                 )
                 st.plotly_chart(ds_pie, use_container_width=True)
                 st.caption(f"Corpus size: **{len(dataset_df):,}** balanced annotated samples across 6 classes.")
