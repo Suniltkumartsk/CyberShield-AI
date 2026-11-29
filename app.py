@@ -22,7 +22,7 @@ from lime.lime_text import LimeTextExplainer
 
 st.set_page_config(
     page_title="CyberShield — Cyberbullying Detection",
-    page_icon="🛡️",
+    page_icon=None,
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -388,7 +388,7 @@ def load_model(mtime=None):
 
 
 if not os.path.exists("models/best_model.pkl"):
-    st.error("⚠️ Model not found. Run `python train.py` first.")
+    st.error("Model not found. Run train.py first.")
     st.stop()
 
 _model_mtime = os.path.getmtime("models/best_model.pkl") if os.path.exists("models/best_model.pkl") else None
@@ -549,7 +549,7 @@ def render_probability_bars(probabilities, classes_list):
 with st.sidebar:
     st.markdown("""
     <div style="text-align: center; padding: 1.2rem 0;">
-        <div style="font-size: 2.6rem; filter: drop-shadow(0 0 12px rgba(6, 182, 212, 0.4));">🛡️</div>
+        <div style="font-size: 2.6rem; filter: drop-shadow(0 0 12px rgba(6, 182, 212, 0.4));"></div>
         <div style="font-size: 1.35rem; font-weight: 800; color: #38BDF8 !important; margin-top: 0.3rem; letter-spacing: -0.5px;">
             CyberShield
         </div>
@@ -564,11 +564,11 @@ with st.sidebar:
     page = st.radio(
         "Navigate",
         [
-            "📊  Dashboard",
-            "🔍  Live Detection",
-            "🧠  Explainable AI",
-            "📂  Batch Analysis",
-            "📜  History",
+            "Dashboard",
+            "Live Detection",
+            "Explainable AI",
+            "Batch Analysis",
+            "Detection History",
         ],
         label_visibility="collapsed",
     )
@@ -601,12 +601,12 @@ with st.sidebar:
 # 8. DASHBOARD
 # ============================================================
 
-if page == "📊  Dashboard":
+if page == "Dashboard":
 
     # ── Hero ──
     st.markdown("""
     <div class="hero-container">
-        <div class="hero-title">📊 Interactive Analytics & Monitoring Dashboard</div>
+        <div class="hero-title">Cyberbullying Analytics & Monitoring Dashboard</div>
         <div class="hero-subtitle">Real-time threat monitoring, multi-model evaluation benchmarks, detection history intelligence, and dataset exploration.</div>
     </div>
     """, unsafe_allow_html=True)
@@ -632,7 +632,7 @@ if page == "📊  Dashboard":
     with c1:
         st.markdown(f"""
         <div class="metric-card">
-            <div class="metric-icon">🏆</div>
+            <div class="metric-icon" style="font-size:0.75rem; font-weight:700; color:#38BDF8; letter-spacing:1px;">TOP MODEL</div>
             <div class="metric-label">Best Model</div>
             <div class="metric-value" style="font-size: 1.3rem;">{best}</div>
             <div style="font-size: 0.75rem; color: #10B981; margin-top: 4px;">Top Performing Pipeline</div>
@@ -642,7 +642,7 @@ if page == "📊  Dashboard":
     with c2:
         st.markdown(f"""
         <div class="metric-card">
-            <div class="metric-icon">🎯</div>
+            <div class="metric-icon" style="font-size:0.75rem; font-weight:700; color:#38BDF8; letter-spacing:1px;">ACCURACY</div>
             <div class="metric-label">Validation Accuracy</div>
             <div class="metric-value">{comparison[best]['accuracy']:.1%}</div>
             <div style="font-size: 0.75rem; color: #6366F1; margin-top: 4px;">Macro F1: {comparison[best]['macro_f1']:.1%}</div>
@@ -652,7 +652,7 @@ if page == "📊  Dashboard":
     with c3:
         st.markdown(f"""
         <div class="metric-card">
-            <div class="metric-icon">⚡</div>
+            <div class="metric-icon" style="font-size:0.75rem; font-weight:700; color:#F59E0B; letter-spacing:1px;">INCIDENTS</div>
             <div class="metric-label">Threat Incident Rate</div>
             <div class="metric-value" style="color: {'#EF4444' if threat_rate > 50 else '#F59E0B' if threat_rate > 20 else '#10B981'};">
                 {threat_rate:.1f}%
@@ -664,7 +664,7 @@ if page == "📊  Dashboard":
     with c4:
         st.markdown(f"""
         <div class="metric-card">
-            <div class="metric-icon">📊</div>
+            <div class="metric-icon" style="font-size:0.75rem; font-weight:700; color:#38BDF8; letter-spacing:1px;">CONFIDENCE</div>
             <div class="metric-label">Avg Log Confidence</div>
             <div class="metric-value">{avg_conf:.1f}%</div>
             <div style="font-size: 0.75rem; color: #64748B; margin-top: 4px;">Historical Inference Mean</div>
@@ -675,10 +675,10 @@ if page == "📊  Dashboard":
 
     # ── Interactive Sub-Tabs ──
     dash_tab1, dash_tab2, dash_tab3, dash_tab4 = st.tabs([
-        "⚡ Overview & Live Gauge",
-        "📈 Model Comparison Radar",
-        "🔍 Detection Intelligence",
-        "📚 Dataset Explorer",
+        "Overview & Threat Gauge",
+        "Benchmark Evaluation",
+        "Detection Analytics",
+        "Corpus Explorer",
     ])
 
     # ────────────────────────────────────────────────────────────
@@ -688,7 +688,7 @@ if page == "📊  Dashboard":
         col_gauge, col_quick = st.columns([1, 1])
 
         with col_gauge:
-            st.markdown('<div class="section-header">🛡️ Live Threat Level Gauge</div>', unsafe_allow_html=True)
+            st.markdown('<div class="section-header"> Live Threat Level Gauge</div>', unsafe_allow_html=True)
 
             gauge_fig = go.Figure(go.Indicator(
                 mode="gauge+number+delta",
@@ -733,14 +733,14 @@ if page == "📊  Dashboard":
             """, unsafe_allow_html=True)
 
         with col_quick:
-            st.markdown('<div class="section-header">⚡ Instant Playground</div>', unsafe_allow_html=True)
+            st.markdown('<div class="section-header">Quick Test Samples</div>', unsafe_allow_html=True)
             st.caption("Click any preset sentence to test the pipeline right from the dashboard:")
 
             preset_samples = [
-                ("👋 'Hello good morning everyone!'", "Hello good morning everyone! Hope you have a wonderful day."),
-                ("⚠️ 'Nobody likes you, leave this team'", "Nobody likes you, leave this team you are completely useless."),
-                ("💬 'Can you please review the attached PR?'", "Can you please review the attached pull request when you get some time?"),
-                ("🚨 'I will hunt and destroy you'", "I will hunt and destroy you if you do not delete that post right now.")
+                ("'Hello good morning everyone!'", "Hello good morning everyone! Hope you have a wonderful day."),
+                ("'Nobody likes you, leave this team'", "Nobody likes you, leave this team you are completely useless."),
+                ("'Can you please review the attached PR?'", "Can you please review the attached pull request when you get some time?"),
+                ("'I will hunt and destroy you'", "I will hunt and destroy you if you do not delete that post right now.")
             ]
 
             selected_quick = None
@@ -767,7 +767,7 @@ if page == "📊  Dashboard":
     # TAB 2: MODEL COMPARISON & RADAR
     # ────────────────────────────────────────────────────────────
     with dash_tab2:
-        st.markdown('<div class="section-header">📈 Comprehensive Model Evaluation Benchmark</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-header">Model Performance Benchmarks</div>', unsafe_allow_html=True)
 
         col_radar, col_bars = st.columns([1, 1.2])
 
@@ -855,12 +855,12 @@ if page == "📊  Dashboard":
     # ────────────────────────────────────────────────────────────
     with dash_tab3:
         if history.empty:
-            st.info("ℹ️ No historical predictions logged yet. Run tests in 'Live Detection' or 'Batch Analysis' to populate analytics.")
+            st.info("No historical predictions logged yet. Run tests in 'Live Detection' or 'Batch Analysis' to populate analytics.")
         else:
             col_d1, col_d2 = st.columns(2)
 
             with col_d1:
-                st.markdown('<div class="section-header">🍩 Category Distribution</div>', unsafe_allow_html=True)
+                st.markdown('<div class="section-header">Category Breakdown</div>', unsafe_allow_html=True)
                 category_counts = history["prediction"].value_counts().reset_index()
                 category_counts.columns = ["Category", "Count"]
 
@@ -888,7 +888,7 @@ if page == "📊  Dashboard":
                 st.plotly_chart(fig_pie, use_container_width=True)
 
             with col_d2:
-                st.markdown('<div class="section-header">📊 Confidence Score Histogram</div>', unsafe_allow_html=True)
+                st.markdown('<div class="section-header">Confidence Score Distribution</div>', unsafe_allow_html=True)
                 fig_hist = px.histogram(
                     history,
                     x="probability",
@@ -910,7 +910,7 @@ if page == "📊  Dashboard":
                 st.plotly_chart(fig_hist, use_container_width=True)
 
             # Activity feed with interactive filter
-            st.markdown('<div class="section-header">📋 Interactive Activity Stream</div>', unsafe_allow_html=True)
+            st.markdown('<div class="section-header">Logged Activity Stream</div>', unsafe_allow_html=True)
             filter_cat = st.selectbox(
                 "Filter Activity by Prediction Category",
                 ["All Categories"] + list(history["prediction"].unique()),
@@ -927,7 +927,7 @@ if page == "📊  Dashboard":
     # TAB 4: DATASET EXPLORER
     # ────────────────────────────────────────────────────────────
     with dash_tab4:
-        st.markdown('<div class="section-header">📚 Training Corpus Distribution & Sample Explorer</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-header">Training Corpus Distribution & Sample Explorer</div>', unsafe_allow_html=True)
 
         dataset_df = load_dataset_sample()
         if dataset_df is not None:
@@ -983,24 +983,24 @@ if page == "📊  Dashboard":
                     height=260
                 )
         else:
-            st.warning("⚠️ Training CSV (`cyber.csv`) not found in workspace.")
+            st.warning("Training dataset cyber.csv not found.")
 
 # ============================================================
 # 9. LIVE DETECTION
 # ============================================================
 
-elif page == "🔍  Live Detection":
+elif page == "Live Detection":
 
     st.markdown("""
     <div class="hero-container">
-        <div class="hero-title">🔍 Live Detection</div>
+        <div class="hero-title">Live Text Classification</div>
         <div class="hero-subtitle">Enter any text to analyze it for cyberbullying. The model classifies the message and shows confidence scores.</div>
     </div>
     """, unsafe_allow_html=True)
 
     st.markdown("""
     <div class="info-box">
-        💡 <strong>Tip:</strong> Try pasting a tweet, comment, or message below. The model will classify it into one of six categories
+        <strong>Guidance:</strong> Try pasting a tweet, comment, or message below. The model will classify it into one of six categories
         and show you exactly how confident it is in each one.
     </div>
     """, unsafe_allow_html=True)
@@ -1014,11 +1014,11 @@ elif page == "🔍  Live Detection":
 
     col_btn, col_space = st.columns([1, 3])
     with col_btn:
-        analyze_clicked = st.button("🔍  Analyze Text", type="primary", use_container_width=True)
+        analyze_clicked = st.button("Analyze Text", type="primary", use_container_width=True)
 
     if analyze_clicked:
         if not user_text.strip():
-            st.warning("⚠️ Please enter some text to analyze.")
+            st.warning("Please enter input text to analyze.")
         else:
             with st.spinner("Analyzing..."):
                 prediction, probabilities = predict_text(user_text)
@@ -1031,7 +1031,7 @@ elif page == "🔍  Live Detection":
             card_class = "result-safe" if is_safe else "result-warning"
             badge_class = "badge-safe" if is_safe else "badge-danger"
             badge_text = "SAFE" if is_safe else "FLAGGED"
-            icon = "✅" if is_safe else "⚠️"
+            icon = "STATUS:"
 
             st.markdown(f"""
             <div class="result-card {card_class}">
@@ -1045,31 +1045,31 @@ elif page == "🔍  Live Detection":
             """, unsafe_allow_html=True)
 
             # Probability breakdown
-            st.markdown('<div class="section-header">📊 Category Probabilities</div>', unsafe_allow_html=True)
+            st.markdown('<div class="section-header">Predicted Class Probabilities</div>', unsafe_allow_html=True)
             render_probability_bars(probabilities, list(classes))
 
             # Save to history
             save_history(user_text, prediction, confidence)
 
             st.markdown("")
-            st.caption("✅ This prediction has been saved to your detection history.")
+            st.caption("Record saved to persistent detection history.")
 
 # ============================================================
 # 10. EXPLAINABLE AI
 # ============================================================
 
-elif page == "🧠  Explainable AI":
+elif page == "Explainable AI":
 
     st.markdown("""
     <div class="hero-container">
-        <div class="hero-title">🧠 Explainable AI</div>
+        <div class="hero-title">Model Explainability (LIME)</div>
         <div class="hero-subtitle">Understand <em>why</em> the model made its prediction. LIME highlights the words that pushed the decision.</div>
     </div>
     """, unsafe_allow_html=True)
 
     st.markdown("""
     <div class="info-box">
-        🔬 <strong>How it works:</strong> LIME (Local Interpretable Model-agnostic Explanations) perturbs words in your text
+        <strong>Methodology:</strong> LIME (Local Interpretable Model-agnostic Explanations) perturbs words in your text
         and observes how predictions change. Green bars mean the word <em>supports</em> the predicted class; red bars mean the word
         <em>opposes</em> it.
     </div>
@@ -1084,11 +1084,11 @@ elif page == "🧠  Explainable AI":
 
     col_btn, _ = st.columns([1, 3])
     with col_btn:
-        explain_clicked = st.button("🔬  Explain Prediction", type="primary", use_container_width=True)
+        explain_clicked = st.button("Generate Explanation", type="primary", use_container_width=True)
 
     if explain_clicked:
         if not explain_text.strip():
-            st.warning("⚠️ Enter text first.")
+            st.warning("Please enter input text to explain.")
         else:
             cleaned = clean_text(explain_text)
             prediction, probabilities = predict_text(explain_text)
@@ -1099,7 +1099,7 @@ elif page == "🧠  Explainable AI":
 
             explainer = LimeTextExplainer(class_names=list(classes))
 
-            with st.spinner("⏳ Generating LIME explanation... This may take a few seconds."):
+            with st.spinner("Computing LIME feature weights... Please allow a moment."):
                 explanation = explainer.explain_instance(
                     cleaned,
                     classifier_fn=lambda texts: model.predict_proba(
@@ -1135,7 +1135,7 @@ elif page == "🧠  Explainable AI":
             st.markdown("")
 
             # LIME chart
-            st.markdown('<div class="section-header">🔬 Word Importance</div>', unsafe_allow_html=True)
+            st.markdown('<div class="section-header">Feature Contribution Analysis</div>', unsafe_allow_html=True)
 
             explanation_data = explanation.as_list(label=target_idx) if target_idx in explanation.local_exp else []
             if not explanation_data:
@@ -1169,7 +1169,7 @@ elif page == "🧠  Explainable AI":
                 st.plotly_chart(fig, use_container_width=True)
 
             st.caption(
-                "⚠️ LIME shows *local* feature contributions for this specific input — "
+                "Note: LIME computes local feature contributions for this specific input — "
                 "it does not mean a word is inherently harmful in all contexts."
             )
 
@@ -1177,11 +1177,11 @@ elif page == "🧠  Explainable AI":
 # 11. BATCH ANALYSIS
 # ============================================================
 
-elif page == "📂  Batch Analysis":
+elif page == "Batch Analysis":
 
     st.markdown("""
     <div class="hero-container">
-        <div class="hero-title">📂 Batch Analysis</div>
+        <div class="hero-title">Batch Text Classification</div>
         <div class="hero-subtitle">Upload a CSV with a <code style="background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:4px;">tweet_text</code> column to classify hundreds of messages at once.</div>
     </div>
     """, unsafe_allow_html=True)
@@ -1196,11 +1196,11 @@ elif page == "📂  Batch Analysis":
         batch_df = pd.read_csv(uploaded_file)
 
         if "tweet_text" not in batch_df.columns:
-            st.error("❌ CSV must contain a `tweet_text` column.")
+            st.error("Uploaded CSV must contain a 'tweet_text' column.")
         else:
             st.markdown(f"""
             <div class="info-box">
-                📄 Uploaded <strong>{len(batch_df):,}</strong> rows.
+                Uploaded <strong>{len(batch_df):,}</strong> rows.
                 Preview of the first 5 rows is shown below.
             </div>
             """, unsafe_allow_html=True)
@@ -1209,7 +1209,7 @@ elif page == "📂  Batch Analysis":
 
             col_btn, _ = st.columns([1, 3])
             with col_btn:
-                run_batch = st.button("🚀  Run Batch Prediction", type="primary", use_container_width=True)
+                run_batch = st.button("Run Batch Classification", type="primary", use_container_width=True)
 
             if run_batch:
                 progress_bar = st.progress(0, text="Cleaning text...")
@@ -1225,7 +1225,7 @@ elif page == "📂  Batch Analysis":
                 batch_df["confidence"] = probabilities.max(axis=1).round(4)
                 progress_bar.progress(100, text="Done!")
 
-                st.success(f"✅ Analyzed **{len(batch_df):,}** messages successfully!")
+                st.success(f"Completed analysis of **{len(batch_df):,}** messages successfully!")
 
                 # Summary metrics
                 flagged = (batch_df["predicted_category"] != "not_cyberbullying").sum()
@@ -1236,7 +1236,7 @@ elif page == "📂  Batch Analysis":
                 with mc1:
                     st.markdown(f"""
                     <div class="metric-card">
-                        <div class="metric-icon">⚠️</div>
+                        <div class="metric-icon" style="font-size:0.75rem; font-weight:700; color:#EF4444; letter-spacing:1px;">FLAGGED</div>
                         <div class="metric-label">Flagged</div>
                         <div class="metric-value" style="color: #EF4444;">{flagged:,}</div>
                     </div>
@@ -1244,7 +1244,7 @@ elif page == "📂  Batch Analysis":
                 with mc2:
                     st.markdown(f"""
                     <div class="metric-card">
-                        <div class="metric-icon">✅</div>
+                        <div class="metric-icon" style="font-size:0.75rem; font-weight:700; color:#10B981; letter-spacing:1px;">CLEAN</div>
                         <div class="metric-label">Safe</div>
                         <div class="metric-value" style="color: #10B981;">{safe:,}</div>
                     </div>
@@ -1252,7 +1252,7 @@ elif page == "📂  Batch Analysis":
                 with mc3:
                     st.markdown(f"""
                     <div class="metric-card">
-                        <div class="metric-icon">📊</div>
+                        <div class="metric-icon" style="font-size:0.75rem; font-weight:700; color:#38BDF8; letter-spacing:1px;">CONFIDENCE</div>
                         <div class="metric-label">Avg Confidence</div>
                         <div class="metric-value">{avg_conf:.1%}</div>
                     </div>
@@ -1261,7 +1261,7 @@ elif page == "📂  Batch Analysis":
                 st.markdown("")
 
                 # Results table
-                st.markdown('<div class="section-header">📋 Full Results</div>', unsafe_allow_html=True)
+                st.markdown('<div class="section-header">Batch Classification Results</div>', unsafe_allow_html=True)
                 st.dataframe(batch_df, use_container_width=True, hide_index=True)
 
                 csv_data = batch_df.to_csv(index=False).encode("utf-8")
@@ -1274,7 +1274,7 @@ elif page == "📂  Batch Analysis":
                 )
 
                 # Distribution chart
-                st.markdown('<div class="section-header">📊 Category Distribution</div>', unsafe_allow_html=True)
+                st.markdown('<div class="section-header"> Category Distribution</div>', unsafe_allow_html=True)
                 counts = batch_df["predicted_category"].value_counts().reset_index()
                 counts.columns = ["Category", "Count"]
 
@@ -1303,11 +1303,11 @@ elif page == "📂  Batch Analysis":
 # 12. HISTORY
 # ============================================================
 
-elif page == "📜  History":
+elif page == "Detection History":
 
     st.markdown("""
     <div class="hero-container">
-        <div class="hero-title">📜 Detection History</div>
+        <div class="hero-title">Classification History</div>
         <div class="hero-subtitle">Review all past predictions. Export data for reporting or clear the log to start fresh.</div>
     </div>
     """, unsafe_allow_html=True)
@@ -1317,7 +1317,7 @@ elif page == "📜  History":
     if history.empty:
         st.markdown("""
         <div class="info-box" style="text-align: center; padding: 2rem;">
-            📭 <strong>No predictions yet.</strong><br>
+            <strong>No prediction records found.</strong><br>
             Head to <em>Live Detection</em> or <em>Batch Analysis</em> to get started.
         </div>
         """, unsafe_allow_html=True)
@@ -1332,7 +1332,7 @@ elif page == "📜  History":
         with mc1:
             st.markdown(f"""
             <div class="metric-card">
-                <div class="metric-icon">📝</div>
+                <div class="metric-icon" style="font-size:0.75rem; font-weight:700; color:#38BDF8; letter-spacing:1px;">TOTAL LOGS</div>
                 <div class="metric-label">Total</div>
                 <div class="metric-value">{total:,}</div>
             </div>
@@ -1340,7 +1340,7 @@ elif page == "📜  History":
         with mc2:
             st.markdown(f"""
             <div class="metric-card">
-                <div class="metric-icon">⚠️</div>
+                <div class="metric-icon" style="font-size:0.75rem; font-weight:700; color:#EF4444; letter-spacing:1px;">FLAGGED</div>
                 <div class="metric-label">Flagged</div>
                 <div class="metric-value" style="color: #EF4444;">{flagged:,}</div>
             </div>
@@ -1348,7 +1348,7 @@ elif page == "📜  History":
         with mc3:
             st.markdown(f"""
             <div class="metric-card">
-                <div class="metric-icon">✅</div>
+                <div class="metric-icon" style="font-size:0.75rem; font-weight:700; color:#10B981; letter-spacing:1px;">CLEAN</div>
                 <div class="metric-label">Safe</div>
                 <div class="metric-value" style="color: #10B981;">{safe:,}</div>
             </div>
@@ -1356,7 +1356,7 @@ elif page == "📜  History":
         with mc4:
             st.markdown(f"""
             <div class="metric-card">
-                <div class="metric-icon">📊</div>
+                <div class="metric-icon" style="font-size:0.75rem; font-weight:700; color:#38BDF8; letter-spacing:1px;">CONFIDENCE</div>
                 <div class="metric-label">Avg Confidence</div>
                 <div class="metric-value">{avg_prob:.1%}</div>
             </div>
@@ -1365,7 +1365,7 @@ elif page == "📜  History":
         st.markdown("")
 
         # Filter
-        st.markdown('<div class="section-header">🔎 Filter & Search</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-header">Search & Filter Logs</div>', unsafe_allow_html=True)
         col_filter, col_search = st.columns([1, 2])
 
         with col_filter:
@@ -1396,7 +1396,7 @@ elif page == "📜  History":
         with col_export:
             csv_data = filtered.to_csv(index=False).encode("utf-8")
             st.download_button(
-                "⬇️  Export CSV",
+                "Export Data as CSV",
                 data=csv_data,
                 file_name="cybershield_history.csv",
                 mime="text/csv",
@@ -1404,7 +1404,7 @@ elif page == "📜  History":
             )
 
         with col_clear:
-            if st.button("🗑️  Clear History", use_container_width=True, type="secondary"):
+            if st.button("Clear History Records", use_container_width=True, type="secondary"):
                 conn = get_connection()
                 conn.execute("DELETE FROM history")
                 conn.commit()
@@ -1418,6 +1418,6 @@ elif page == "📜  History":
 
 st.markdown("""
 <div class="footer">
-    🛡️ CyberShield &mdash; AI-Powered Cyberbullying Detection &nbsp;|&nbsp; Built with Streamlit, Scikit-Learn & LIME
+     CyberShield &mdash; AI-Powered Cyberbullying Detection &nbsp;|&nbsp; Built with Streamlit, Scikit-Learn & LIME
 </div>
 """, unsafe_allow_html=True)
