@@ -833,7 +833,7 @@ if page == "📊  Dashboard":
                 color_discrete_sequence=["#06B6D4", "#38BDF8", "#3B82F6", "#10B981", "#8B5CF6"]
             )
             bar_fig.update_layout(
-                xaxis=dict(tickformat=".0%", range=[0, 1.0], gridcolor="#1E293B", title="Score", tickfont=dict(color="#94A3B8"), titlefont=dict(color="#CBD5E1")),
+                xaxis=dict(tickformat=".0%", range=[0, 1.0], gridcolor="#1E293B", title=dict(text="Score", font=dict(color="#CBD5E1")), tickfont=dict(color="#94A3B8")),
                 yaxis=dict(title="", tickfont=dict(color="#F8FAFC")),
                 showlegend=False,
                 height=350,
@@ -900,8 +900,8 @@ if page == "📊  Dashboard":
                 fig_hist.update_layout(
                     plot_bgcolor="#131E32",
                     paper_bgcolor="#131E32",
-                    xaxis=dict(tickformat=".0%", gridcolor="#1E293B", title="Confidence Level", tickfont=dict(color="#94A3B8"), titlefont=dict(color="#CBD5E1")),
-                    yaxis=dict(gridcolor="#1E293B", title="Predictions Count", tickfont=dict(color="#94A3B8"), titlefont=dict(color="#CBD5E1")),
+                    xaxis=dict(tickformat=".0%", gridcolor="#1E293B", title=dict(text="Confidence Level", font=dict(color="#CBD5E1")), tickfont=dict(color="#94A3B8")),
+                    yaxis=dict(gridcolor="#1E293B", title=dict(text="Predictions Count", font=dict(color="#CBD5E1")), tickfont=dict(color="#94A3B8")),
                     height=340,
                     margin=dict(t=20, b=20, l=20, r=20),
                     legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5, font=dict(color="#F8FAFC")),
