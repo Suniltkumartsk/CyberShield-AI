@@ -69,14 +69,116 @@ def pretty(category):
 st.markdown(
     """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap');
 
-html, body, .stApp { font-family: 'Inter', -apple-system, sans-serif; }
-.block-container { padding-top: 2rem; padding-bottom: 3rem; max-width: 1200px; }
+html, body, .stApp {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background-color: #0B1120;
+    color: #F8FAFC;
+}
+.block-container { padding-top: 1.5rem; padding-bottom: 3rem; max-width: 1240px; }
 h1 { font-weight: 700; letter-spacing: -0.5px; }
 h2, h3 { font-weight: 600; letter-spacing: -0.2px; }
 
-/* Metric cards (native st.metric) */
+/* Hero banner */
+.hero-banner {
+    background: linear-gradient(135deg, #0F172A 0%, #16233B 55%, rgba(6, 182, 212, 0.20) 100%);
+    border: 1px solid rgba(34, 211, 238, 0.25);
+    border-radius: 16px;
+    padding: 1.75rem 2rem;
+    margin-bottom: 1.4rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+.hero-banner::after {
+    content: "";
+    position: absolute;
+    top: -60px;
+    right: -40px;
+    width: 240px;
+    height: 240px;
+    background: radial-gradient(circle, rgba(34, 211, 238, 0.16) 0%, transparent 70%);
+    pointer-events: none;
+}
+.hero-pill {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #22D3EE;
+    background: rgba(34, 211, 238, 0.10);
+    border: 1px solid rgba(34, 211, 238, 0.28);
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    margin-bottom: 0.65rem;
+}
+.hero-title {
+    font-size: 1.9rem;
+    font-weight: 800;
+    color: #F8FAFC;
+    margin: 0 0 0.3rem 0;
+    letter-spacing: -0.5px;
+}
+.hero-sub {
+    font-size: 0.95rem;
+    color: #94A3B8;
+    margin: 0;
+}
+
+/* Custom KPI cards */
+.kpi-card {
+    background: linear-gradient(180deg, #131E32 0%, #0F1829 100%);
+    border: 1px solid #1E293B;
+    border-top: 3px solid var(--kpi-accent, #22D3EE);
+    border-radius: 14px;
+    padding: 1.15rem 1.25rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+.kpi-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--kpi-accent, #22D3EE);
+    box-shadow: 0 8px 24px rgba(6, 182, 212, 0.12);
+}
+.kpi-label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: #94A3B8;
+    margin-bottom: 0.45rem;
+}
+.kpi-value {
+    font-size: var(--kpi-size, 1.85rem);
+    font-weight: 700;
+    color: #F8FAFC;
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1.2;
+    word-break: break-word;
+}
+.kpi-sub {
+    font-size: 0.78rem;
+    color: var(--kpi-accent, #94A3B8);
+    margin-top: 0.45rem;
+    font-weight: 500;
+}
+
+/* Bordered panel containers */
+[data-testid="stVerticalBlockBorderWrapper"] {
+    background: #111A2E;
+    border: 1px solid #1E293B !important;
+    border-radius: 14px !important;
+    padding: 0.35rem 0.25rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22);
+}
+
+/* Native metric cards (used on other pages) */
 [data-testid="stMetric"] {
     background: #131E32;
     border: 1px solid #1E293B;
@@ -84,6 +186,12 @@ h2, h3 { font-weight: 600; letter-spacing: -0.2px; }
     padding: 14px 18px;
 }
 [data-testid="stMetricLabel"] p { color: #94A3B8; font-size: 0.85rem; }
+[data-testid="stMetricValue"] > div {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    font-size: 1.55rem !important;
+}
 
 /* Result card */
 .verdict {
@@ -98,10 +206,42 @@ h2, h3 { font-weight: 600; letter-spacing: -0.2px; }
 .verdict .name { font-size: 1.8rem; font-weight: 700; margin: 0.15rem 0; }
 .verdict .meta { font-size: 0.9rem; color: #94A3B8; }
 
+/* Quick check inline badge */
+.quick-verdict {
+    background: #0B1120;
+    border: 1px solid #1E293B;
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    margin-top: 0.65rem;
+}
+.quick-verdict .qv-title { font-size: 1.05rem; font-weight: 700; color: #F8FAFC; }
+.quick-verdict .qv-meta { font-size: 0.82rem; color: #94A3B8; margin-top: 0.15rem; }
+
 /* Sidebar */
-section[data-testid="stSidebar"] { border-right: 1px solid #1E293B; }
-.brand { font-size: 1.4rem; font-weight: 700; color: #22D3EE; }
-.brand-sub { font-size: 0.8rem; color: #94A3B8; margin-bottom: 0.5rem; }
+section[data-testid="stSidebar"] {
+    background-color: #070D18;
+    border-right: 1px solid #1E293B;
+}
+.brand { font-size: 1.5rem; font-weight: 800; color: #22D3EE; letter-spacing: -0.4px; }
+.brand-sub { font-size: 0.82rem; color: #94A3B8; margin-bottom: 0.5rem; }
+.sidebar-card {
+    background: rgba(34, 211, 238, 0.06);
+    border: 1px solid rgba(34, 211, 238, 0.20);
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+}
+.sidebar-card-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: #22D3EE;
+}
+.sidebar-card-name { font-size: 0.98rem; font-weight: 700; color: #F8FAFC; margin: 0.25rem 0; }
+.sidebar-card-meta { font-size: 0.8rem; color: #34D399; font-family: 'JetBrains Mono', monospace; }
+
+header[data-testid="stHeader"] { background: transparent; }
 </style>
 """,
     unsafe_allow_html=True,
@@ -387,9 +527,18 @@ with st.sidebar:
     st.radio("Navigate", PAGES, key="page", label_visibility="collapsed")
     st.divider()
     best_name = metrics["best_model"]
-    st.caption("Active model")
-    st.markdown(f"**{best_name}**")
-    st.caption(f"Macro F1 {metrics['model_comparison'][best_name]['macro_f1']:.1%}")
+    best_acc = metrics["model_comparison"][best_name]["accuracy"]
+    best_f1 = metrics["model_comparison"][best_name]["macro_f1"]
+    st.markdown(
+        f"""
+        <div class="sidebar-card">
+            <div class="sidebar-card-label">Active Model</div>
+            <div class="sidebar-card-name">{best_name}</div>
+            <div class="sidebar-card-meta">F1 {best_f1:.1%} &middot; Acc {best_acc:.1%}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 page = st.session_state.page
 
@@ -397,68 +546,214 @@ page = st.session_state.page
 # 8. OVERVIEW
 # ============================================================
 
-if page == "Overview":
-    page_header("Overview", "A summary of every message analyzed so far.")
+def kpi_card(label, value, sub, accent="#22D3EE", value_size=None):
+    size = value_size or ("1.25rem" if len(str(value)) > 10 else "1.85rem")
+    st.markdown(
+        f"""
+        <div class="kpi-card" style="--kpi-accent: {accent}; --kpi-size: {size};">
+            <div class="kpi-label">{label}</div>
+            <div class="kpi-value">{value}</div>
+            <div class="kpi-sub">{sub}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
+
+if page == "Overview":
     history = get_history()
+    best_name = metrics["best_model"]
+    best_f1 = metrics["model_comparison"][best_name]["macro_f1"]
+
+    st.markdown(
+        f"""
+        <div class="hero-banner">
+            <div class="hero-pill">System Active &middot; {best_name} (Macro F1 {best_f1:.1%})</div>
+            <div class="hero-title">CyberShield Overview</div>
+            <div class="hero-sub">Real-time monitoring of analyzed messages, toxicity trends, and model confidence.</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     if history.empty:
-        st.info("No messages analyzed yet. Check your first message to see statistics here.")
-        st.button("Go to Analyze", type="primary", on_click=go_to, args=("Analyze",))
+        c1, c2 = st.columns([1.3, 1])
+        with c1:
+            with st.container(border=True):
+                st.subheader("Get started")
+                st.write("No messages have been logged yet. Analyze a message or upload a CSV to populate live charts and threat metrics.")
+                st.button("Go to Analyze", type="primary", on_click=go_to, args=("Analyze",))
+        with c2:
+            with st.container(border=True):
+                st.subheader("Quick check")
+                q_text = st.text_input("Test a sentence right here", placeholder="Type a message and press Enter...")
+                if q_text.strip():
+                    q_labels, q_confs, _, _ = predict_many([q_text])
+                    if q_labels[0] is not None:
+                        q_safe = q_labels[0] == SAFE
+                        q_accent = "#10B981" if q_safe else "#EF4444"
+                        st.markdown(
+                            f"""
+                            <div class="quick-verdict" style="--accent: {q_accent};">
+                                <div class="qv-title">{pretty(q_labels[0])}</div>
+                                <div class="qv-meta">Confidence {q_confs[0]:.1%} ({confidence_band(q_confs[0]).lower()})</div>
+                            </div>
+                            """,
+                            unsafe_allow_html=True,
+                        )
     else:
         flagged_mask = history["prediction"] != SAFE
         total = len(history)
         flagged = int(flagged_mask.sum())
+        safe_count = total - flagged
+        flag_rate = (flagged / total) * 100
+        avg_conf = history["probability"].mean()
+        high_conf_pct = (history["probability"] >= 0.8).mean()
+
+        rate_accent = "#10B981" if flag_rate < 30 else "#F59E0B" if flag_rate < 60 else "#EF4444"
+        rate_note = "Low risk level" if flag_rate < 30 else "Moderate risk level" if flag_rate < 60 else "Elevated risk level"
 
         c1, c2, c3, c4 = st.columns(4)
-        c1.metric("Messages analyzed", f"{total:,}")
-        c2.metric("Flagged", f"{flagged:,}")
-        c3.metric("Flag rate", f"{flagged / total:.1%}")
-        c4.metric("Average confidence", f"{history['probability'].mean():.1%}")
+        with c1:
+            kpi_card("Messages analyzed", f"{total:,}", f"{safe_count:,} safe messages", "#22D3EE")
+        with c2:
+            kpi_card("Flagged", f"{flagged:,}", "Requires moderation" if flagged else "No threats logged", "#EF4444" if flagged else "#10B981")
+        with c3:
+            kpi_card("Flag rate", f"{flag_rate:.1f}%", rate_note, rate_accent)
+        with c4:
+            kpi_card("Avg confidence", f"{avg_conf:.1%}", f"{high_conf_pct:.0%} high-confidence", "#A855F7")
 
-        left, right = st.columns(2)
-        with left:
-            st.subheader("Category breakdown")
-            view = st.radio("Show", ["All messages", "Flagged only"], horizontal=True, label_visibility="collapsed")
-            src = history if view == "All messages" else history[flagged_mask]
-            if src.empty:
-                st.info("Nothing flagged yet.")
+        st.markdown("<div style='height: 0.75rem;'></div>", unsafe_allow_html=True)
+
+        # Row 2: Threat Gauge | Category Donut | Confidence Bands
+        col_g, col_d, col_c = st.columns([1, 1.15, 1])
+
+        with col_g:
+            with st.container(border=True):
+                st.subheader("Threat level")
+                gauge_fig = go.Figure(
+                    go.Indicator(
+                        mode="gauge+number",
+                        value=flag_rate,
+                        number={"suffix": "%", "font": {"size": 34, "color": "#F8FAFC", "family": "JetBrains Mono"}},
+                        gauge={
+                            "axis": {"range": [0, 100], "tickwidth": 1, "tickcolor": "#475569"},
+                            "bar": {"color": rate_accent, "thickness": 0.28},
+                            "bgcolor": "#0B1120",
+                            "borderwidth": 1,
+                            "bordercolor": "#1E293B",
+                            "steps": [
+                                {"range": [0, 30], "color": "rgba(16, 185, 129, 0.16)"},
+                                {"range": [30, 60], "color": "rgba(245, 158, 11, 0.16)"},
+                                {"range": [60, 100], "color": "rgba(239, 68, 68, 0.16)"},
+                            ],
+                            "threshold": {"line": {"color": "#F8FAFC", "width": 2}, "thickness": 0.75, "value": flag_rate},
+                        },
+                    )
+                )
+                gauge_fig.update_layout(margin=dict(t=20, b=10, l=20, r=20))
+                st.plotly_chart(style_fig(gauge_fig, 270), use_container_width=True)
+                st.caption(f"{rate_note} based on {total:,} logged messages.")
+
+        with col_d:
+            with st.container(border=True):
+                h_l, h_r = st.columns([1.2, 1])
+                h_l.subheader("Categories")
+                view = h_r.radio("Show", ["All", "Flagged"], horizontal=True, label_visibility="collapsed")
+                src = history if view == "All" else history[flagged_mask]
+                if src.empty:
+                    st.info("Nothing flagged yet.")
+                else:
+                    counts = src["prediction"].value_counts().reset_index()
+                    counts.columns = ["key", "Count"]
+                    counts["Category"] = counts["key"].map(pretty)
+                    fig = px.pie(counts, names="Category", values="Count", hole=0.62, color="key", color_discrete_map=CATEGORY_COLORS)
+                    fig.update_traces(textinfo="percent", hovertemplate="%{label}: %{value} (%{percent})")
+                    fig.update_layout(
+                        legend=dict(orientation="h", y=-0.12, x=0.5, xanchor="center", font=dict(size=11)),
+                        annotations=[dict(text=f"<b>{len(src):,}</b><br><span style='font-size:11px;color:#94A3B8'>msgs</span>", x=0.5, y=0.5, font_size=20, showarrow=False)],
+                    )
+                    st.plotly_chart(style_fig(fig, 295), use_container_width=True)
+
+        with col_c:
+            with st.container(border=True):
+                st.subheader("Confidence bands")
+                bands = history["probability"].apply(confidence_band)
+                band_order = ["High", "Medium", "Low"]
+                band_colors = {"High": "#10B981", "Medium": "#F59E0B", "Low": "#EF4444"}
+                band_df = bands.value_counts().reindex(band_order, fill_value=0).reset_index()
+                band_df.columns = ["Band", "Count"]
+                fig_b = px.bar(band_df, x="Band", y="Count", color="Band", color_discrete_map=band_colors, text="Count")
+                fig_b.update_traces(textposition="outside", cliponaxis=False)
+                fig_b.update_layout(showlegend=False, xaxis=dict(title=""), yaxis=dict(title=""))
+                st.plotly_chart(style_fig(fig_b, 270), use_container_width=True)
+                st.caption("High >= 80%, Medium 55-80%, Low < 55%.")
+
+        # Row 3: Activity Timeline | Quick Check
+        col_t, col_q = st.columns([1.45, 1])
+
+        with col_t:
+            with st.container(border=True):
+                st.subheader("Activity over time")
+                daily = history.assign(Day=history["timestamp"].dt.date).groupby(["Day", "prediction"]).size().reset_index(name="Count")
+                daily["Category"] = daily["prediction"].map(pretty)
+                fig = px.bar(daily, x="Day", y="Count", color="prediction", color_discrete_map=CATEGORY_COLORS, labels={"prediction": "Category"})
+                fig.update_layout(showlegend=False, xaxis=dict(title=""), yaxis=dict(title="Messages"))
+                st.plotly_chart(style_fig(fig, 290), use_container_width=True)
+                st.caption("Bars are coloured by category. Times are stored in UTC.")
+
+        with col_q:
+            with st.container(border=True):
+                st.subheader("Quick check")
+                st.caption("Test any message without leaving the dashboard.")
+                if "ov_quick" not in st.session_state:
+                    st.session_state.ov_quick = ""
+
+                q_cols = st.columns(2)
+                for idx, (ex_name, ex_val) in enumerate(list(EXAMPLES.items())[:2]):
+                    if q_cols[idx].button(ex_name, key=f"ov_ex_{ex_name}", use_container_width=True):
+                        st.session_state.ov_quick = ex_val
+
+                q_input = st.text_input("Message", key="ov_quick", placeholder="Type a sentence to classify...", label_visibility="collapsed")
+                if q_input.strip():
+                    q_labels, q_confs, _, _ = predict_many([q_input])
+                    if q_labels[0] is not None:
+                        q_safe = q_labels[0] == SAFE
+                        q_accent = "#10B981" if q_safe else "#EF4444"
+                        q_status = "Safe" if q_safe else "Flagged"
+                        st.markdown(
+                            f"""
+                            <div class="quick-verdict" style="--accent: {q_accent};">
+                                <div class="qv-title">{q_status}: {pretty(q_labels[0])}</div>
+                                <div class="qv-meta">Confidence {q_confs[0]:.1%} ({confidence_band(q_confs[0]).lower()})</div>
+                            </div>
+                            """,
+                            unsafe_allow_html=True,
+                        )
+                st.markdown("<div style='height: 0.4rem;'></div>", unsafe_allow_html=True)
+                st.button("Open full Analyzer", on_click=go_to, args=("Analyze",), use_container_width=True)
+
+        # Row 4: Latest Flagged Messages
+        with st.container(border=True):
+            st.subheader("Latest flagged messages")
+            recent = history[flagged_mask].head(8)
+            if recent.empty:
+                st.success("No flagged messages so far.")
             else:
-                counts = src["prediction"].value_counts().reset_index()
-                counts.columns = ["key", "Count"]
-                counts["Category"] = counts["key"].map(pretty)
-                fig = px.pie(counts, names="Category", values="Count", hole=0.55, color="key", color_discrete_map=CATEGORY_COLORS)
-                fig.update_traces(textinfo="percent", hovertemplate="%{label}: %{value}")
-                st.plotly_chart(style_fig(fig, 320), use_container_width=True)
-
-        with right:
-            st.subheader("Activity over time")
-            daily = history.assign(Day=history["timestamp"].dt.date).groupby(["Day", "prediction"]).size().reset_index(name="Count")
-            daily["Category"] = daily["prediction"].map(pretty)
-            fig = px.bar(daily, x="Day", y="Count", color="prediction", color_discrete_map=CATEGORY_COLORS, labels={"prediction": "Category"})
-            fig.update_layout(showlegend=False, xaxis=dict(title=""), yaxis=dict(title="Messages"))
-            st.plotly_chart(style_fig(fig, 355), use_container_width=True)
-            st.caption("Bars are coloured by category. Times are stored in UTC.")
-
-        st.subheader("Latest flagged messages")
-        recent = history[flagged_mask].head(8)
-        if recent.empty:
-            st.success("No flagged messages so far.")
-        else:
-            table = pd.DataFrame(
-                {
-                    "Time (UTC)": recent["timestamp"].dt.strftime("%d %b %Y, %H:%M"),
-                    "Message": recent["input_text"],
-                    "Category": recent["prediction"].map(pretty),
-                    "Confidence": recent["probability"] * 100,
-                }
-            )
-            st.dataframe(
-                table,
-                hide_index=True,
-                use_container_width=True,
-                column_config={"Confidence": st.column_config.ProgressColumn("Confidence", min_value=0, max_value=100, format="%.0f%%")},
-            )
+                table = pd.DataFrame(
+                    {
+                        "Time (UTC)": recent["timestamp"].dt.strftime("%d %b %Y, %H:%M"),
+                        "Message": recent["input_text"],
+                        "Category": recent["prediction"].map(pretty),
+                        "Confidence": recent["probability"] * 100,
+                    }
+                )
+                st.dataframe(
+                    table,
+                    hide_index=True,
+                    use_container_width=True,
+                    column_config={"Confidence": st.column_config.ProgressColumn("Confidence", min_value=0, max_value=100, format="%.0f%%")},
+                )
 
 # ============================================================
 # 9. ANALYZE (single message + batch)
@@ -631,10 +926,15 @@ elif page == "Model Performance":
     metric_names = {"accuracy": "Accuracy", "precision": "Precision", "recall": "Recall", "macro_f1": "Macro F1"}
 
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Best model", best)
-    c2.metric("Accuracy", f"{comparison[best]['accuracy']:.1%}")
-    c3.metric("Macro F1", f"{comparison[best]['macro_f1']:.1%}")
-    c4.metric("Models compared", len(comp_df))
+    with c1:
+        kpi_card("Best model", best, "Selected production pipeline", "#22D3EE", value_size="1.2rem")
+    with c2:
+        kpi_card("Accuracy", f"{comparison[best]['accuracy']:.1%}", "Test split accuracy", "#10B981")
+    with c3:
+        kpi_card("Macro F1", f"{comparison[best]['macro_f1']:.1%}", "Balanced across 6 classes", "#A855F7")
+    with c4:
+        kpi_card("Models compared", len(comp_df), "Trained & evaluated", "#F59E0B")
+    st.markdown("<div style='height: 0.75rem;'></div>", unsafe_allow_html=True)
 
     tab_cmp, tab_data = st.tabs(["Compare models", "Training data"])
 
